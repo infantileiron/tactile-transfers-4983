@@ -24,6 +24,23 @@ python3 -m unittest
 - 记录已核验的抵达回执与失败回执
 - 校准下一版路线得分
 - 临停路线立即停止推荐
+- 按分钟登记河门触觉线与无台阶线巡检查询，签发不可变交班单
+
+## 巡检交班
+
+巡检账号（`--role inspection`，默认账号名 `inspection`）按分钟登记同一目的地两条导引线路的答复。
+同一分钟同一线路的重试只保留首次答复，不重复增加时段数；只有巡检账号的带观察记录的查询计入指标。
+
+```sh
+python3 -m app --role inspection --actor inspection inspect examples/inspection.json
+python3 -m app --role inspection --actor inspection inspections
+python3 -m app --role inspection --actor inspection handover examples/handover.json --key shift-0900
+python3 -m app --role inspection --actor inspection handover-receipt HO-…
+```
+
+- 当版最新记录与交班单都含“查齐时段数”“全空百分比”“待查”（逐个列出分钟、目的地和还欠的线路）。
+- 交班单在签发时固化数字，之后到达的答复只进入当版最新记录，不回写原单；带 `--generation` 可回看旧版当时还缺的导引要求。
+- 两班同一时刻用相同 `--key`（HTTP 为 `Idempotency-Key`）一起交班，只领到一张单。
 
 ## HTTP 服务
 

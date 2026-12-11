@@ -55,6 +55,10 @@ def dispatch_get(service, actor, path, query):
         return {"events": service.events(actor, query_integer(query, "after", 0))}
     if path == "/v1/measurements":
         return service.measurements(actor, query_integer(query, "generation"))
+    if path == "/v1/inspections":
+        return service.inspection_state(actor, query_integer(query, "generation", optional=True))
+    if path == "/v1/handovers":
+        return service.handover_receipt(actor, query.get("handover_id"))
     raise Missing("No such endpoint")
 
 
@@ -65,6 +69,10 @@ def dispatch_post(service, actor, path, payload, key):
         return service.preview(actor, payload)
     if path == "/v1/feedback":
         return service.add_feedback(actor, payload)
+    if path == "/v1/inspections":
+        return service.inspect(actor, payload)
+    if path == "/v1/handovers":
+        return service.handover(actor, payload, key)
     commands = {"ingest", "stage", "publish", "rollback", "operate"}
     prefix = "/v1/"
     if path.startswith(prefix) and path[len(prefix):] in commands:

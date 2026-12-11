@@ -1,4 +1,4 @@
-VERSION = 1
+VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents (
@@ -76,7 +76,28 @@ CREATE TABLE IF NOT EXISTS responses (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (impression, item, event)
 );
+CREATE TABLE IF NOT EXISTS inspection_observations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    actor TEXT NOT NULL,
+    minute INTEGER NOT NULL,
+    destination TEXT NOT NULL,
+    guide TEXT NOT NULL,
+    available INTEGER NOT NULL CHECK(available IN (0,1)),
+    generation INTEGER NOT NULL,
+    observed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (minute, destination, guide)
+);
+CREATE TABLE IF NOT EXISTS handovers (
+    handover_id TEXT PRIMARY KEY,
+    actor TEXT NOT NULL,
+    deadline TEXT NOT NULL,
+    generation INTEGER NOT NULL,
+    body TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE INDEX IF NOT EXISTS changes_by_document ON changes(document_id, change_no DESC);
 CREATE INDEX IF NOT EXISTS impression_actor ON impressions(actor, generation);
 CREATE INDEX IF NOT EXISTS journal_generation ON journal(generation, event DESC);
+CREATE INDEX IF NOT EXISTS inspection_generation ON inspection_observations(generation, minute);
+CREATE INDEX IF NOT EXISTS handover_generation ON handovers(generation);
 """

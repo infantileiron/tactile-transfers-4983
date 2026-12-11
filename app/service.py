@@ -1,4 +1,4 @@
-from app import deltas, feedback, inventory, journal, observability, policies, release_checks, releases
+from app import deltas, feedback, inspections, inventory, journal, observability, policies, release_checks, releases
 from app.access import Actor
 from app.db import Store
 from app.domain.contracts import COMMANDS, DEMOS, OTHER_POLICY, POLICY, PROFILE, RECORDS
@@ -75,6 +75,40 @@ class CatalogService:
         actor.require("feedback")
         with self.store.transaction(write=True) as db:
             return feedback.record(db, actor.name, payload)
+
+    def inspect(self, actor, payload):
+        # 用“巡检”账号留下的带观察记录的查询才算数，访客不算。
+        actor.require("inspection")
+        with self.store.transaction(write=True) as db:
+            result = inspections.record_observation(db, actor.name, payload)
+            if not result["duplicate"]:
+                journal.append(db, actor.name, "inspect", result["generation"],
+                               {"minute": result["minute"], "destination": result["destination"],
+                                "guide": result["guide"], "available": result["available"]})
+            return result
+
+    def inspection_state(self, actor, generation=None):
+        actor.require("inspection")
+        with self.store.transaction() as db:
+            return inspections.latest(db, generation)
+
+    def handover(self, actor, payload, key=None):
+        actor.require("handover")
+        with self.store.transaction(write=True) as db:
+            def issue():
+                document = inspections.issue_handover(db, actor.name, payload)
+                journal.append(db, actor.name, "handover", document["generation"],
+                               {"handover_id": document["handover_id"], "deadline": document["deadline"]})
+                return document
+            # 两班约好同一时刻一起发出交班请求，只领一张单：带幂等键时重放取回原单。
+            if key is None:
+                return issue()
+            return journal.once(db, actor.name, key, "handover", payload, issue)
+
+    def handover_receipt(self, actor, handover_id):
+        actor.require("handover")
+        with self.store.transaction() as db:
+            return inspections.get_handover(db, handover_id)
 
     def edit(self, actor, action, body, key):
         actor.require("publish" if action in {"publish", "rollback"} else

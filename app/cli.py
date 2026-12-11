@@ -51,6 +51,10 @@ def command_handler(args, service, actor):
         return {"events": service.events(actor, args.after)}
     if command == "measurements":
         return service.measurements(actor, args.generation)
+    if command == "inspections":
+        return service.inspection_state(actor, args.generation)
+    if command == "handover-receipt":
+        return service.handover_receipt(actor, args.handover_id)
     body = input_file(args.input)
     if command == "search":
         return service.search(actor, body, args.observe)
@@ -58,6 +62,10 @@ def command_handler(args, service, actor):
         return service.preview(actor, body)
     if command == "feedback":
         return service.add_feedback(actor, body)
+    if command == "inspect":
+        return service.inspect(actor, body)
+    if command == "handover":
+        return service.handover(actor, body, args.key)
     return service.edit(actor, command, body, args.key)
 
 

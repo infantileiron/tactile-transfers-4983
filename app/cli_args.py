@@ -9,7 +9,7 @@ def parser():
     root.add_argument("--db", default=os.environ.get("CATALOG_DB", "data/catalog.sqlite3"),
                       help="SQLite state file")
     root.add_argument("--actor", default="local-operator")
-    root.add_argument("--role", choices=("editor", "publisher", "viewer"), default="publisher")
+    root.add_argument("--role", choices=("editor", "publisher", "viewer", "inspection"), default="publisher")
     commands = root.add_subparsers(dest="command", required=True)
     for name, help_text in {
         "seed": "Load the local sample data", "profile": "Print fields and operation names",
@@ -28,6 +28,15 @@ def parser():
         edit.add_argument("--key", required=True, help="Retry key, unique per actor")
     responses = commands.add_parser("feedback", help="Record feedback on a visible result")
     responses.add_argument("input")
+    inspect = commands.add_parser("inspect", help="Record an inspection observation for a minute")
+    inspect.add_argument("input")
+    handover = commands.add_parser("handover", help="Issue an immutable shift handover sheet")
+    handover.add_argument("input")
+    handover.add_argument("--key", help="Idempotency key so a shared request issues one sheet")
+    state = commands.add_parser("inspections", help="Read current or versioned inspection indicators")
+    state.add_argument("--generation", type=int)
+    receipt = commands.add_parser("handover-receipt", help="Fetch an issued handover sheet by its id")
+    receipt.add_argument("handover_id")
     metrics = commands.add_parser("measurements", help="Read indicators for a released version")
     metrics.add_argument("generation", type=int)
     changes = commands.add_parser("deltas", help="Page through staged change metadata")

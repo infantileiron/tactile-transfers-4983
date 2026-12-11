@@ -97,6 +97,27 @@
       ]
     },
     {
+      "name": "巡检观察与交班快照",
+      "paths": [
+        "app/inspections.py",
+        "app/access.py",
+        "app/protocol.py",
+        "app/service.py"
+      ],
+      "tests": [
+        "tests/test_inspections.py::InspectionTests.test_nine_oclock_handover_scenario",
+        "tests/test_inspections.py::InspectionTests.test_retry_same_minute_does_not_double_count_periods",
+        "tests/test_inspections.py::InspectionTests.test_only_inspection_account_observations_count",
+        "tests/test_inspections.py::InspectionTests.test_invalid_guide_and_non_boolean_available_rejected",
+        "tests/test_inspections.py::InspectionTests.test_version_isolation_new_answer_cannot_fill_old_generation_gap",
+        "tests/test_inspections.py::InspectionTests.test_concurrent_handover_requests_with_shared_key_issue_one_sheet",
+        "tests/test_inspections.py::InspectionTests.test_stale_generation_conflicts_during_concurrent_publish",
+        "tests/test_inspections.py::InspectionTests.test_concurrent_identical_observations_share_first_answer",
+        "tests/test_inspections.py::InspectionTests.test_handover_read_latency_under_20ms_p95_with_8000_queries",
+        "tests/test_inspections.py::InspectionTests.test_editor_and_viewer_cannot_inspect_or_handover"
+      ]
+    },
+    {
       "name": "领域检索与履约",
       "paths": [
         "app/service.py",
@@ -153,6 +174,30 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "同一分钟重试把空查比例从两成抬到六成多",
+      "test": "tests/test_inspections.py::InspectionTests.test_retry_same_minute_does_not_double_count_periods"
+    },
+    {
+      "risk": "后到的路线答复回写已交到手上的交班单",
+      "test": "tests/test_inspections.py::InspectionTests.test_nine_oclock_handover_scenario"
+    },
+    {
+      "risk": "新版同分钟答复补上了旧版缺的导引要求",
+      "test": "tests/test_inspections.py::InspectionTests.test_version_isolation_new_answer_cannot_fill_old_generation_gap"
+    },
+    {
+      "risk": "两班同时交班各领一张单",
+      "test": "tests/test_inspections.py::InspectionTests.test_concurrent_handover_requests_with_shared_key_issue_one_sheet"
+    },
+    {
+      "risk": "并发的相同巡检观察各写一条，撞唯一约束变成 500",
+      "test": "tests/test_inspections.py::InspectionTests.test_concurrent_identical_observations_share_first_answer"
+    },
+    {
+      "risk": "访客观察混入巡检运行指标",
+      "test": "tests/test_inspections.py::InspectionTests.test_only_inspection_account_observations_count"
     }
   ]
 }

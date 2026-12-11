@@ -8,7 +8,11 @@ ROLE_PERMISSIONS = {
     "viewer": frozenset({"search", "feedback", "workflow"}),
     "editor": frozenset({"search", "feedback", "edit", "preview", "workflow"}),
     "publisher": frozenset({"search", "feedback", "edit", "preview", "workflow", "publish", "audit"}),
+    "inspection": frozenset({"search", "feedback", "inspection", "handover"}),
 }
+
+# 只有“巡检”账号留下的带观察记录的查询才计入运行指标；访客不算。
+INSPECTION_ACTOR = os.environ.get("CATALOG_INSPECTION_ACTOR", "inspection")
 
 
 @dataclass(frozen=True)
@@ -30,9 +34,10 @@ def from_environment():
                 raise ValueError(f"Invalid access token for {role}")
             if any(compare_digest(token, existing) for existing in roles):
                 raise ValueError("Access tokens must be distinct")
-            roles[token] = cli_actor(os.environ.get(f"CATALOG_{role.upper()}_ACTOR", f"http-{role}"), role)
+            default_actor = INSPECTION_ACTOR if role == "inspection" else f"http-{role}"
+            roles[token] = cli_actor(os.environ.get(f"CATALOG_{role.upper()}_ACTOR", default_actor), role)
     if len(roles) != len(ROLE_PERMISSIONS):
-        raise ValueError("Set designated viewer, editor and publisher tokens before serving")
+        raise ValueError("Set designated viewer, editor, publisher and inspection tokens before serving")
     return roles
 
 
